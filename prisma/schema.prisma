@@ -1,0 +1,79 @@
+// Prisma 7 generator with explicit output path inside src/
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// Connection URLs are removed from schema.prisma and moved to prisma.config.ts
+datasource db {
+  provider = "postgresql"
+}
+
+// Application pipeline states
+enum ApplicationStatus {
+  SAVED
+  APPLIED
+  SCREENING
+  ASSESSMENT
+  INTERVIEW
+  OFFER
+  REJECTED
+  GHOSTED
+}
+
+enum DocumentType {
+  RESUME
+  COVER_LETTER
+}
+
+// Stores scraped/pasted job posting, structured summary, and current status
+model JobApplication {
+  id              String            @id @default(cuid())
+  sourceUrl       String?
+  sourcePlatform  String?           // e.g. LinkedIn, OnlineJobs.ph, Kalibrr, Direct
+  company         String
+  roleTitle       String
+  locationType    String            @default("Remote") // Remote, Hybrid, Onsite
+  salaryRange     String?
+  rawDescription  String            @db.Text
+  summaryJson     Json              // Structured summary: responsibilities, mustHaves, matchScore, honestGaps
+  status          ApplicationStatus @default(SAVED)
+  appliedAt       DateTime?
+  followUpAt      DateTime?
+  notes           String?           @db.Text
+  isDemoSample    Boolean           @default(false) // Visible on public /demo route when true
+  statusHistory   StatusEvent[]
+  documents       GeneratedDoc[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([status, updatedAt])
+}
+
+// Audit trail for every status transition (SAVED -> APPLIED -> INTERVIEW, etc.)
+model StatusEvent {
+  id            String            @id @default(cuid())
+  applicationId String
+  fromStatus    ApplicationStatus?
+  toStatus      ApplicationStatus
+  note          String?
+  createdAt     DateTime          @default(now())
+  application   JobApplication    @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+}
+
+// Stores strictly fact-checked Resume and Cover Letter drafts tied to a job application
+model GeneratedDoc {
+  id              String         @id @default(cuid())
+  applicationId   String
+  type            DocumentType
+  contentMarkdown String         @db.Text
+  citationsJson   Json           // Maps each claim to a verified Master Profile sourceId
+  auditReportJson Json           // Deterministic verification result (passed, flaggedClaims, honestGaps)
+  providerUsed    String         // "gemini" or "groq"
+  createdAt       DateTime       @default(now())
+  application     JobApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, type])
+}
