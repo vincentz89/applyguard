@@ -107,6 +107,18 @@ export const VERIFIED_PROFILE = {
   ] satisfies VerifiedExperience[],
   projects: [
     {
+      sourceId: "proj_applyguard",
+      name: "ApplyGuard",
+      ownershipAndStage: "Personal portfolio project (Deployed on Vercel)",
+      url: "https://applyguard-nu.vercel.app/demo",
+      verifiedFacts: [
+        "Built and deployed an AI-assisted job application tracker with SSRF-safe scraping, status history tracking, and a public /demo route.",
+        "Engineered a dual-LLM pipeline (Google Gemini primary with Groq automatic fallback), Zod schema validation, and deterministic sourceId anti-hallucination auditing.",
+        "Implemented Auth.js v5 GitHub OAuth allowlisting, Prisma 7 on Neon PostgreSQL, OWASP security headers, and Vitest unit tests.",
+      ],
+      stack: ["Next.js", "TypeScript", "Tailwind CSS", "Prisma ORM", "PostgreSQL", "Auth.js v5", "Google Gemini API", "Groq API", "Vitest"],
+    },
+    {
       sourceId: "proj_flowdesk",
       name: "FlowDesk",
       ownershipAndStage: "Personal portfolio project (Deployed)",
@@ -196,6 +208,10 @@ export const VERIFIED_PROFILE = {
     "Playwright",
     "GitHub Actions",
     "MCP Servers",
+    "Structured LLM Outputs (Zod)",
+    "Groq API",
+    "Google Gemini API",
+    "Claude Code",
     "Accounting Fundamentals",
   ],
   strictBoundaries: [
