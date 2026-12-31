@@ -13,6 +13,14 @@ const GenerateSchema = z.object({
 });
 
 // Generates strictly fact-checked Resume or Cover Letter anchored to VERIFIED_PROFILE sourceIds
+const RESUME_FORMATTING_RULES = [
+  "STRICT FORMATTING & CATEGORIZATION RULES:",
+  "1. Header contact line: Format GitHub strictly as a clickable URL (https://github.com/vincentz89), never as username@github.",
+  "2. Skill grouping: Always place GraphQL Yoga under Backend / APIs (with Node.js, NestJS, Express.js, FastAPI, REST APIs) and never under Frontend.",
+  "3. Project links: Whenever a project in VERIFIED_PROFILE includes a url, render its title as a clickable Markdown link, e.g. [ApplyGuard](https://applyguard-nu.vercel.app/demo).",
+  "4. Role relevance: Omit legacy frontend tools (Bootstrap, jQuery, AJAX) unless the target job description explicitly asks for them.",
+].join("\n");
+
 export async function POST(req: Request, context: { params: Promise<{ id: string }> }) {
   const denied = await requireOwner(req);
   if (denied) return denied;
@@ -46,7 +54,7 @@ Return valid JSON:
 
     const userPrompt = `VERIFIED_PROFILE:\n${JSON.stringify(VERIFIED_PROFILE)}\n\nTARGET_JOB:\nCompany: ${job.company}\nRole: ${job.roleTitle}\nSummary: ${JSON.stringify(job.summaryJson)}\n\nRAW_JD:\n${job.rawDescription.slice(0, 6000)}`;
 
-    const llm = await generateJsonWithFallback(systemPrompt, userPrompt);
+    const llm = await generateJsonWithFallback(`${systemPrompt}\n\n${RESUME_FORMATTING_RULES}`, userPrompt);
     const docData = GroundedDocSchema.parse(JSON.parse(llm.text));
 
     // Deterministic anti-hallucination audit before saving to PostgreSQL
